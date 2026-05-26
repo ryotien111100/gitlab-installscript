@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: preload-image-workerd
+  namespace: gitlab
+spec:
+  selector:
+    matchLabels:
+      app: preload-image-workerd
+  template:
+    metadata:
+      labels:
+        app: preload-image-workerd
+    spec:
+      nodeSelector:
+        gitlab-role: web
+      tolerations:
+      - operator: Exists
+      containers:
+      - name: webservice
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-webservice-ce:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'webservice loaded'; sleep 3600"]
+      - name: workhorse
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-workhorse-ce:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'workhorse loaded'; sleep 3600"]
+      - name: sidekiq
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-sidekiq-ce:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'sidekiq loaded'; sleep 3600"]
+      - name: toolbox
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-toolbox-ce:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'toolbox loaded'; sleep 3600"]
+      - name: shell
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-shell:v14.49.0
+        command: ["/bin/sh", "-c", "echo 'shell loaded'; sleep 3600"]
+      - name: kas
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-kas:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'kas loaded'; sleep 3600"]
+      - name: certificates
+        image: registry.gitlab.com/gitlab-org/build/cng/certificates:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'certificates loaded'; sleep 3600"]
+      - name: gitlab-base
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-base:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'gitlab-base loaded'; sleep 3600"]
+      restartPolicy: Always

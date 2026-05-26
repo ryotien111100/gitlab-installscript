@@ -1,0 +1,117 @@
+global:
+  edition: ce
+
+  hosts:
+    domain: 10.70.70.196.nip.io
+    https: false
+    externalIP: 10.70.70.196
+
+  ingress:
+    enabled: false
+    configureCertmanager: false
+    class: none
+
+  gatewayApi:
+    enabled: true
+    installEnvoy: false
+    configureCertmanager: false
+    gatewayRef:
+      name: gitlab-public-gateway
+      namespace: envoy-gateway-system
+
+  initialRootPassword:
+    secret: gitlab-root-password
+    key: password
+
+  storageClass: gitlab-local-storage
+
+certmanager:
+  installCRDs: false
+
+nginx-ingress:
+  enabled: false
+
+gitlab-runner:
+  install: false
+
+prometheus:
+  install: false
+
+gitlab:
+  webservice:
+    replicas: 3
+    nodeSelector:
+      gitlab-role: web
+
+  sidekiq:
+    nodeSelector:
+      gitlab-role: web
+
+  toolbox:
+    nodeSelector:
+      gitlab-role: web
+
+  migrations:
+    nodeSelector:
+      gitlab-role: web
+
+  gitlab-shell:
+    nodeSelector:
+      gitlab-role: web
+
+  gitaly:
+    nodeSelector:
+      gitlab-role: storage
+    tolerations:
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+    persistence:
+      storageClass: gitlab-local-storage
+      size: 80Gi
+
+postgresql:
+  primary:
+    nodeSelector:
+      gitlab-role: storage
+    tolerations:
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+    persistence:
+      storageClass: gitlab-local-storage
+      size: 20Gi
+
+redis:
+  master:
+    nodeSelector:
+      gitlab-role: storage
+    tolerations:
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+    persistence:
+      storageClass: gitlab-local-storage
+      size: 10Gi
+
+minio:
+  nodeSelector:
+    gitlab-role: storage
+  tolerations:
+    - key: "node-role.kubernetes.io/control-plane"
+      operator: "Exists"
+      effect: "NoSchedule"
+  persistence:
+    storageClass: gitlab-local-storage
+    size: 20Gi
+
+registry:
+  nodeSelector:
+    gitlab-role: storage
+  tolerations:
+    - key: "node-role.kubernetes.io/control-plane"
+      operator: "Exists"
+      effect: "NoSchedule"
+  persistence:
+    storageClass: gitlab-local-storage
+    size: 30Gi

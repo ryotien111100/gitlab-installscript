@@ -1,0 +1,22 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gitlab-route
+  namespace: gitlab
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: gitlab-public-gateway
+    namespace: envoy-gateway-system
+    sectionName: gitlab-web
+  hostnames:
+  - "gitlab.10.70.70.196.nip.io"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: gitlab-webservice-default
+      port: 8181

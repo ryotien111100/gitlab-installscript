@@ -1,0 +1,51 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gitlab-public-gateway
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: envoy-gateway-class
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: gitlab-envoy-proxy
+  listeners:
+    - name: gitlab-web
+      protocol: HTTP
+      port: 80
+      hostname: "${GITLAB_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: kas-web
+      protocol: HTTP
+      port: 80
+      hostname: "${KAS_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: minio-web
+      protocol: HTTP
+      port: 80
+      hostname: "${MINIO_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: registry-web
+      protocol: HTTP
+      port: 80
+      hostname: "${REGISTRY_DOMAIN}"
+      allowedRoutes:
+        namespaces:
+          from: All
+
+    - name: gitlab-ssh
+      protocol: TCP
+      port: 22
+      allowedRoutes:
+        namespaces:
+          from: All

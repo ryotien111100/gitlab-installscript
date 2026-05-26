@@ -1,0 +1,11 @@
+apiVersion: v1
+data:
+  password: QWRtaW5AMTIzNDU2
+kind: Secret
+metadata:
+  creationTimestamp: "2026-05-02T10:03:56Z"
+  name: gitlab-root-password
+  namespace: gitlab
+  resourceVersion: "8936160"
+  uid: a0ec4b98-ff05-4c56-b32e-f4e4f7d44c11
+type: Opaque

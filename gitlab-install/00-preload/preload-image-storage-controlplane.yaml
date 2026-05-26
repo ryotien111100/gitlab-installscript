@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: preload-image-storage-controlplane
+  namespace: gitlab
+spec:
+  selector:
+    matchLabels:
+      app: preload-image-storage-controlplane
+  template:
+    metadata:
+      labels:
+        app: preload-image-storage-controlplane
+    spec:
+      nodeSelector:
+        gitlab-role: storage
+      tolerations:
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+      - key: "node-role.kubernetes.io/master"
+        operator: "Exists"
+        effect: "NoSchedule"
+      containers:
+      - name: postgresql
+        image: docker.io/bitnamilegacy/postgresql:16.6.0
+        command: ["/bin/sh", "-c", "echo 'postgresql loaded'; sleep 3600"]
+      - name: redis
+        image: docker.io/bitnamilegacy/redis:7.2.4-debian-12-r9
+        command: ["/bin/sh", "-c", "echo 'redis loaded'; sleep 3600"]
+      - name: gitaly
+        image: registry.gitlab.com/gitlab-org/build/cng/gitaly:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'gitaly loaded'; sleep 3600"]
+      - name: minio
+        image: registry.gitlab.com/gitlab-org/cloud-native/mirror/images/minio/minio:RELEASE.2017-12-28T01-21-00Z
+        command: ["/bin/sh", "-c", "echo 'minio loaded'; sleep 3600"]
+      - name: registry
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-container-registry:v4.39.0-gitlab
+        command: ["/bin/sh", "-c", "echo 'registry loaded'; sleep 3600"]
+      - name: certificates
+        image: registry.gitlab.com/gitlab-org/build/cng/certificates:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'certificates loaded'; sleep 3600"]
+      - name: gitlab-base
+        image: registry.gitlab.com/gitlab-org/build/cng/gitlab-base:v18.11.2
+        command: ["/bin/sh", "-c", "echo 'gitlab-base loaded'; sleep 3600"]
+      restartPolicy: Always
